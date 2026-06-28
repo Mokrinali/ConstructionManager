@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.Configuration;
 
 namespace ConstructionManager.API.Data;
 
@@ -7,10 +8,15 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
     public AppDbContext CreateDbContext(string[] args)
     {
+        var config = new ConfigurationBuilder()
+            .SetBasePath(Directory.GetCurrentDirectory())
+            .AddJsonFile("appsettings.json", optional: false)
+            .AddEnvironmentVariables()
+            .Build();
+
+        var connectionString = config.GetConnectionString("DefaultConnection")!;
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-        optionsBuilder.UseMySql(
-            "Server=localhost;Port=3306;Database=construction_manager;User=root;Password=placeholder;",
-            new MySqlServerVersion(new Version(8, 0, 0)));
+        optionsBuilder.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
         return new AppDbContext(optionsBuilder.Options);
     }
 }
