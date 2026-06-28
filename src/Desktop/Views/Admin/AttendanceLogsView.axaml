@@ -20,9 +20,9 @@
                   Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10"
                   HorizontalAlignment="Stretch" Padding="12,9"/>
         <CalendarDatePicker Grid.Column="1" SelectedDate="{Binding FilterFrom}"
-                            Watermark="დაწყება" Background="#F2F2F7" CornerRadius="10"/>
+                            PlaceholderText="დაწყება" Background="#F2F2F7" CornerRadius="10" Width="130"/>
         <CalendarDatePicker Grid.Column="2" SelectedDate="{Binding FilterTo}"
-                            Watermark="დასრულება" Background="#F2F2F7" CornerRadius="10"/>
+                            PlaceholderText="დასრულება" Background="#F2F2F7" CornerRadius="10" Width="130"/>
         <Button Grid.Column="3" Content="ძებნა" Command="{Binding RefreshCommand}"
                 Classes="primary" Padding="16,9" FontSize="13" FontWeight="500"/>
         <Button Grid.Column="4" Content="Excel" Command="{Binding ExportExcelCommand}"

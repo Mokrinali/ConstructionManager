@@ -41,9 +41,9 @@
             Padding="16,13" Margin="0,0,0,14">
       <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="10">
         <CalendarDatePicker Grid.Column="0" SelectedDate="{Binding From}"
-                            PlaceholderText="დაწყება" Background="#F2F2F7" CornerRadius="10"/>
+                            PlaceholderText="დაწყება" Background="#F2F2F7" CornerRadius="10" Width="130"/>
         <CalendarDatePicker Grid.Column="1" SelectedDate="{Binding To}"
-                            PlaceholderText="დასრულება" Background="#F2F2F7" CornerRadius="10"/>
+                            PlaceholderText="დასრულება" Background="#F2F2F7" CornerRadius="10" Width="130"/>
         <Button Grid.Column="2" Content="ძებნა" Command="{Binding RefreshCommand}"
                 Classes="primary" Padding="16,9" FontSize="13" FontWeight="500"/>
         <Button Grid.Column="3" Content="Excel" Command="{Binding ExportExcelCommand}"
