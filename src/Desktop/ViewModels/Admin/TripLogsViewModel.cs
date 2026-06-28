@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.IO;
 using System.Threading.Tasks;
 using System;
@@ -30,26 +30,36 @@ public partial class TripLogsViewModel(ApiClient api) : ViewModelBase
     public async Task LoadAsync()
     {
         IsBusy = true;
-        var sites = await api.GetSitesAsync();
-        Sites = new ObservableCollection<SiteDto>(sites ?? []);
-        var contractors = await api.GetContractorsAsync();
-        Contractors = new ObservableCollection<ContractorDto>(contractors ?? []);
-        var wt = await api.GetWorkTypesAsync();
-        WorkTypes = new ObservableCollection<WorkTypeDto>(wt ?? []);
-        await Refresh();
-        IsBusy = false;
+        try
+        {
+            var sites = await api.GetSitesAsync();
+            Sites = new ObservableCollection<SiteDto>(sites ?? []);
+            var contractors = await api.GetContractorsAsync();
+            Contractors = new ObservableCollection<ContractorDto>(contractors ?? []);
+            var wt = await api.GetWorkTypesAsync();
+            WorkTypes = new ObservableCollection<WorkTypeDto>(wt ?? []);
+            await RefreshCore();
+        }
+        catch (Exception ex) { StatusMessage = $"შეცდომა: {ex.Message}"; }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]
     private async Task Refresh()
     {
         IsBusy = true;
+        try { await RefreshCore(); }
+        catch (Exception ex) { StatusMessage = $"შეცდომა: {ex.Message}"; }
+        finally { IsBusy = false; }
+    }
+
+    private async Task RefreshCore()
+    {
         var from = FilterFrom.HasValue ? DateOnly.FromDateTime(FilterFrom.Value.Date) : (DateOnly?)null;
         var to = FilterTo.HasValue ? DateOnly.FromDateTime(FilterTo.Value.Date) : (DateOnly?)null;
         var data = await api.GetTripLogsAsync(FilterSite?.Id, from, to);
         Logs = new ObservableCollection<TripLogDto>(data ?? []);
-        StatusMessage = $"{Logs.Count} áƒ©áƒáƒœáƒáƒ¬áƒ”áƒ áƒ˜";
-        IsBusy = false;
+        StatusMessage = $"{Logs.Count} ჩანაწერი";
     }
 
     [RelayCommand] private void StartAdd() { IsAdding = true; AddCode = ""; AddWorkType = WorkTypes.FirstOrDefault(); AddTripCount = "1"; }
@@ -58,16 +68,17 @@ public partial class TripLogsViewModel(ApiClient api) : ViewModelBase
     [RelayCommand]
     private async Task SaveAdd()
     {
-        if (string.IsNullOrWhiteSpace(AddCode) || AddWorkType == null || !int.TryParse(AddTripCount, out var count)) { StatusMessage = "áƒ¨áƒ”áƒáƒ•áƒ¡áƒ”áƒ— áƒ•áƒ”áƒšáƒ”áƒ‘áƒ˜"; return; }
+        if (string.IsNullOrWhiteSpace(AddCode) || AddWorkType == null || !int.TryParse(AddTripCount, out var count))
+        { StatusMessage = "შეავსეთ ველები"; return; }
         IsBusy = true;
         try
         {
             await api.CreateTripLogAsync(new CreateTripLogRequest(AddCode, AddWorkType.Id, DateOnly.FromDateTime(AddDate.Date), count));
             IsAdding = false;
-            await Refresh();
-            StatusMessage = "áƒ“áƒáƒ›áƒáƒ¢áƒ”áƒ‘áƒ£áƒšáƒ˜áƒ";
+            await RefreshCore();
+            StatusMessage = "დამატებულია";
         }
-        catch { StatusMessage = "áƒ¨áƒ”áƒªáƒ“áƒáƒ›áƒ"; }
+        catch { StatusMessage = "შეცდომა"; }
         finally { IsBusy = false; }
     }
 
@@ -75,8 +86,8 @@ public partial class TripLogsViewModel(ApiClient api) : ViewModelBase
     private async Task Delete(TripLogDto log)
     {
         IsBusy = true;
-        try { await api.DeleteTripLogAsync(log.Id); await Refresh(); StatusMessage = "áƒ¬áƒáƒ˜áƒ¨áƒáƒšáƒ"; }
-        catch { StatusMessage = "áƒ¨áƒ”áƒªáƒ“áƒáƒ›áƒ"; }
+        try { await api.DeleteTripLogAsync(log.Id); await RefreshCore(); StatusMessage = "წაიშალა"; }
+        catch { StatusMessage = "შეცდომა"; }
         finally { IsBusy = false; }
     }
 
@@ -93,11 +104,10 @@ public partial class TripLogsViewModel(ApiClient api) : ViewModelBase
             {
                 var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"trips_{DateTime.Now:yyyyMMdd_HHmm}.xlsx");
                 await System.IO.File.WriteAllBytesAsync(path, bytes);
-                StatusMessage = $"Excel áƒ¨áƒ”áƒœáƒáƒ®áƒ£áƒšáƒ˜áƒ: {path}";
+                StatusMessage = "Excel შენახულია სამუშაო მაგიდაზე";
             }
         }
-        catch { StatusMessage = "Excel export-áƒ˜ áƒ•áƒ”áƒ  áƒ›áƒáƒ®áƒ”áƒ áƒ®áƒ“áƒ"; }
+        catch { StatusMessage = "Excel export ვერ მოხერხდა"; }
         finally { IsBusy = false; }
     }
 }
-

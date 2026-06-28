@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.IO;
 using System.Threading.Tasks;
 using System;
@@ -23,22 +23,32 @@ public partial class EquipmentLogsViewModel(ApiClient api) : ViewModelBase
     public async Task LoadAsync()
     {
         IsBusy = true;
-        var sites = await api.GetSitesAsync();
-        Sites = new ObservableCollection<SiteDto>(sites ?? []);
-        await Refresh();
-        IsBusy = false;
+        try
+        {
+            var sites = await api.GetSitesAsync();
+            Sites = new ObservableCollection<SiteDto>(sites ?? []);
+            await RefreshCore();
+        }
+        catch (Exception ex) { StatusMessage = $"შეცდომა: {ex.Message}"; }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]
     private async Task Refresh()
     {
         IsBusy = true;
+        try { await RefreshCore(); }
+        catch (Exception ex) { StatusMessage = $"შეცდომა: {ex.Message}"; }
+        finally { IsBusy = false; }
+    }
+
+    private async Task RefreshCore()
+    {
         var from = FilterFrom.HasValue ? DateOnly.FromDateTime(FilterFrom.Value.Date) : (DateOnly?)null;
         var to = FilterTo.HasValue ? DateOnly.FromDateTime(FilterTo.Value.Date) : (DateOnly?)null;
         var data = await api.GetEquipmentLogsAsync(FilterSite?.Id, from, to);
         Logs = new ObservableCollection<EquipmentLogDto>(data ?? []);
-        StatusMessage = $"{Logs.Count} áƒ©áƒáƒœáƒáƒ¬áƒ”áƒ áƒ˜";
-        IsBusy = false;
+        StatusMessage = $"{Logs.Count} ჩანაწერი";
     }
 
     [RelayCommand]
@@ -54,11 +64,10 @@ public partial class EquipmentLogsViewModel(ApiClient api) : ViewModelBase
             {
                 var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), $"equipment_{DateTime.Now:yyyyMMdd_HHmm}.xlsx");
                 await System.IO.File.WriteAllBytesAsync(path, bytes);
-                StatusMessage = $"Excel áƒ¨áƒ”áƒœáƒáƒ®áƒ£áƒšáƒ˜áƒ: {path}";
+                StatusMessage = "Excel შენახულია სამუშაო მაგიდაზე";
             }
         }
-        catch { StatusMessage = "Excel export-áƒ˜ áƒ•áƒ”áƒ  áƒ›áƒáƒ®áƒ”áƒ áƒ®áƒ“áƒ"; }
+        catch { StatusMessage = "Excel export ვერ მოხერხდა"; }
         finally { IsBusy = false; }
     }
 }
-

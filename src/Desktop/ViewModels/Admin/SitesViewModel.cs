@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Threading.Tasks;
 using System;
 using System.Collections.ObjectModel;
@@ -22,9 +22,13 @@ public partial class SitesViewModel(ApiClient api) : ViewModelBase
     public async Task LoadAsync()
     {
         IsBusy = true;
-        var data = await api.GetSitesAsync();
-        Sites = new ObservableCollection<SiteDto>(data ?? []);
-        IsBusy = false;
+        try
+        {
+            var data = await api.GetSitesAsync();
+            Sites = new ObservableCollection<SiteDto>(data ?? []);
+        }
+        catch (Exception ex) { StatusMessage = $"შეცდომა: {ex.Message}"; }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]
@@ -48,7 +52,7 @@ public partial class SitesViewModel(ApiClient api) : ViewModelBase
     [RelayCommand]
     private async Task Save()
     {
-        if (string.IsNullOrWhiteSpace(EditName)) { StatusMessage = "áƒ¡áƒáƒ®áƒ”áƒšáƒ˜ áƒ¡áƒáƒ•áƒáƒšáƒ“áƒ”áƒ‘áƒ£áƒšáƒáƒ"; return; }
+        if (string.IsNullOrWhiteSpace(EditName)) { StatusMessage = "სახელი სავალდებულოა"; return; }
         IsBusy = true;
         try
         {
@@ -58,9 +62,9 @@ public partial class SitesViewModel(ApiClient api) : ViewModelBase
                 await api.UpdateSiteAsync(SelectedSite.Id, new UpdateSiteRequest(EditName, EditAddress));
             IsEditing = false;
             await LoadAsync();
-            StatusMessage = "áƒ¨áƒ”áƒœáƒáƒ®áƒ£áƒšáƒ˜áƒ";
+            StatusMessage = "შენახულია";
         }
-        catch { StatusMessage = "áƒ¨áƒ”áƒªáƒ“áƒáƒ›áƒ"; }
+        catch { StatusMessage = "შეცდომა"; }
         finally { IsBusy = false; }
     }
 
@@ -70,10 +74,8 @@ public partial class SitesViewModel(ApiClient api) : ViewModelBase
     private async Task Delete(SiteDto site)
     {
         IsBusy = true;
-        try { await api.DeleteSiteAsync(site.Id); await LoadAsync(); StatusMessage = "áƒ¬áƒáƒ˜áƒ¨áƒáƒšáƒ"; }
-        catch { StatusMessage = "áƒ¨áƒ”áƒªáƒ“áƒáƒ›áƒ"; }
+        try { await api.DeleteSiteAsync(site.Id); await LoadAsync(); StatusMessage = "წაიშალა"; }
+        catch { StatusMessage = "შეცდომა"; }
         finally { IsBusy = false; }
     }
 }
-
-

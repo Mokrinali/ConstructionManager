@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Threading.Tasks;
 using System;
 using System.Collections.ObjectModel;
@@ -31,11 +31,15 @@ public partial class ContractorsViewModel(ApiClient api) : ViewModelBase
     public async Task LoadAsync()
     {
         IsBusy = true;
-        var sites = await api.GetSitesAsync();
-        Sites = new ObservableCollection<SiteDto>(sites ?? []);
-        var data = await api.GetContractorsAsync();
-        Contractors = new ObservableCollection<ContractorDto>(data ?? []);
-        IsBusy = false;
+        try
+        {
+            var sites = await api.GetSitesAsync();
+            Sites = new ObservableCollection<SiteDto>(sites ?? []);
+            var data = await api.GetContractorsAsync();
+            Contractors = new ObservableCollection<ContractorDto>(data ?? []);
+        }
+        catch (Exception ex) { StatusMessage = $"შეცდომა: {ex.Message}"; }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]
@@ -65,7 +69,7 @@ public partial class ContractorsViewModel(ApiClient api) : ViewModelBase
     [RelayCommand]
     private async Task Save()
     {
-        if (string.IsNullOrWhiteSpace(EditName) || EditSite == null) { StatusMessage = "áƒ¨áƒ”áƒáƒ•áƒ¡áƒ”áƒ— áƒ¡áƒáƒ•áƒáƒšáƒ“áƒ”áƒ‘áƒ£áƒšáƒ áƒ•áƒ”áƒšáƒ”áƒ‘áƒ˜"; return; }
+        if (string.IsNullOrWhiteSpace(EditName) || EditSite == null) { StatusMessage = "შეავსეთ სავალდებული ველები"; return; }
         decimal? rate = decimal.TryParse(EditDailyRate, out var r) ? r : null;
         IsBusy = true;
         try
@@ -76,9 +80,9 @@ public partial class ContractorsViewModel(ApiClient api) : ViewModelBase
                 await api.UpdateContractorAsync(SelectedContractor.Id, new UpdateContractorRequest(EditName, EditType, EditMode, rate, EditSite.Id));
             IsEditing = false;
             await LoadAsync();
-            StatusMessage = "áƒ¨áƒ”áƒœáƒáƒ®áƒ£áƒšáƒ˜áƒ";
+            StatusMessage = "შენახულია";
         }
-        catch { StatusMessage = "áƒ¨áƒ”áƒªáƒ“áƒáƒ›áƒ"; }
+        catch { StatusMessage = "შეცდომა"; }
         finally { IsBusy = false; }
     }
 
@@ -88,10 +92,8 @@ public partial class ContractorsViewModel(ApiClient api) : ViewModelBase
     private async Task Delete(ContractorDto c)
     {
         IsBusy = true;
-        try { await api.DeleteContractorAsync(c.Id); await LoadAsync(); StatusMessage = "áƒ¬áƒáƒ˜áƒ¨áƒáƒšáƒ"; }
-        catch { StatusMessage = "áƒ¨áƒ”áƒªáƒ“áƒáƒ›áƒ"; }
+        try { await api.DeleteContractorAsync(c.Id); await LoadAsync(); StatusMessage = "წაიშალა"; }
+        catch { StatusMessage = "შეცდომა"; }
         finally { IsBusy = false; }
     }
 }
-
-

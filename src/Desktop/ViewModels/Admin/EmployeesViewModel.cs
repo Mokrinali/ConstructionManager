@@ -33,11 +33,15 @@ public partial class EmployeesViewModel(ApiClient api) : ViewModelBase
     public async Task LoadAsync()
     {
         IsBusy = true;
-        var sites = await api.GetSitesAsync();
-        Sites = new ObservableCollection<SiteDto>(sites ?? []);
-        var data = await api.GetEmployeesAsync();
-        Employees = new ObservableCollection<EmployeeDto>(data ?? []);
-        IsBusy = false;
+        try
+        {
+            var sites = await api.GetSitesAsync();
+            Sites = new ObservableCollection<SiteDto>(sites ?? []);
+            var data = await api.GetEmployeesAsync();
+            Employees = new ObservableCollection<EmployeeDto>(data ?? []);
+        }
+        catch (Exception ex) { StatusMessage = $"შეცდომა: {ex.Message}"; }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]

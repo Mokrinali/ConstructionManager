@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Threading.Tasks;
 using System;
 using System.Collections.ObjectModel;
@@ -27,13 +27,17 @@ public partial class EquipmentAdminViewModel(ApiClient api) : ViewModelBase
     public async Task LoadAsync()
     {
         IsBusy = true;
-        var sites = await api.GetSitesAsync();
-        Sites = new ObservableCollection<SiteDto>(sites ?? []);
-        var contractors = await api.GetContractorsAsync();
-        Contractors = new ObservableCollection<ContractorDto>(contractors ?? []);
-        var data = await api.GetEquipmentAsync();
-        Equipment = new ObservableCollection<EquipmentDto>(data ?? []);
-        IsBusy = false;
+        try
+        {
+            var sites = await api.GetSitesAsync();
+            Sites = new ObservableCollection<SiteDto>(sites ?? []);
+            var contractors = await api.GetContractorsAsync();
+            Contractors = new ObservableCollection<ContractorDto>(contractors ?? []);
+            var data = await api.GetEquipmentAsync();
+            Equipment = new ObservableCollection<EquipmentDto>(data ?? []);
+        }
+        catch (Exception ex) { StatusMessage = $"შეცდომა: {ex.Message}"; }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand]
@@ -61,7 +65,7 @@ public partial class EquipmentAdminViewModel(ApiClient api) : ViewModelBase
     private async Task Save()
     {
         if (string.IsNullOrWhiteSpace(EditPlate) || EditContractor == null || EditSite == null)
-        { StatusMessage = "áƒ¨áƒ”áƒáƒ•áƒ¡áƒ”áƒ— áƒ¡áƒáƒ•áƒáƒšáƒ“áƒ”áƒ‘áƒ£áƒšáƒ áƒ•áƒ”áƒšáƒ”áƒ‘áƒ˜"; return; }
+        { StatusMessage = "შეავსეთ სავალდებული ველები"; return; }
         IsBusy = true;
         try
         {
@@ -71,9 +75,9 @@ public partial class EquipmentAdminViewModel(ApiClient api) : ViewModelBase
                 await api.UpdateEquipmentAsync(SelectedEquipment.Id, new UpdateEquipmentRequest(EditPlate.ToUpper(), EditDescription, EditContractor.Id, EditSite.Id));
             IsEditing = false;
             await LoadAsync();
-            StatusMessage = "áƒ¨áƒ”áƒœáƒáƒ®áƒ£áƒšáƒ˜áƒ";
+            StatusMessage = "შენახულია";
         }
-        catch { StatusMessage = "áƒ¨áƒ”áƒªáƒ“áƒáƒ›áƒ"; }
+        catch { StatusMessage = "შეცდომა"; }
         finally { IsBusy = false; }
     }
 
@@ -83,10 +87,8 @@ public partial class EquipmentAdminViewModel(ApiClient api) : ViewModelBase
     private async Task Delete(EquipmentDto e)
     {
         IsBusy = true;
-        try { await api.DeleteEquipmentAsync(e.Id); await LoadAsync(); StatusMessage = "áƒ¬áƒáƒ˜áƒ¨áƒáƒšáƒ"; }
-        catch { StatusMessage = "áƒ¨áƒ”áƒªáƒ“áƒáƒ›áƒ"; }
+        try { await api.DeleteEquipmentAsync(e.Id); await LoadAsync(); StatusMessage = "წაიშალა"; }
+        catch { StatusMessage = "შეცდომა"; }
         finally { IsBusy = false; }
     }
 }
-
-
