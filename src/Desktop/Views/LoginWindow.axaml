@@ -3,74 +3,75 @@
         xmlns:vm="using:ConstructionManager.Desktop.ViewModels"
         x:Class="ConstructionManager.Desktop.Views.LoginWindow"
         x:DataType="vm:LoginViewModel"
-        Title="Construction Manager — შესვლა"
-        Width="420" Height="580"
+        Title="Construction Manager"
+        Width="420" Height="530"
         CanResize="False"
+        SystemDecorations="None"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F7">
 
-  <Grid RowDefinitions="*,Auto,*">
-    <Border Grid.Row="1" Background="White" CornerRadius="20"
-            BoxShadow="0 1 4 0 #0A000000, 0 8 32 0 #0C000000"
-            Margin="32">
-      <StackPanel Spacing="0" Margin="36,32">
+  <Grid RowDefinitions="*,Auto,*" PointerPressed="OnDragWindow">
+    <StackPanel Grid.Row="1" Spacing="0" Margin="40,0">
 
-        <!-- Header -->
-        <StackPanel HorizontalAlignment="Center" Spacing="6" Margin="0,0,0,24">
-          <TextBlock Text="🏗" FontSize="44" HorizontalAlignment="Center" Margin="0,0,0,4"/>
-          <TextBlock Text="Construction Manager" FontSize="21" FontWeight="Bold"
-                     HorizontalAlignment="Center" Foreground="#1D1D1F" LetterSpacing="-0.3"/>
-          <TextBlock Text="სამშენებლო სამართავი სისტემა" FontSize="13"
-                     HorizontalAlignment="Center" Foreground="#86868B"/>
+      <!-- Header -->
+      <StackPanel HorizontalAlignment="Center" Spacing="6" Margin="0,0,0,28">
+        <TextBlock Text="🏗" FontSize="44" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+        <TextBlock Text="Construction Manager" FontSize="21" FontWeight="Bold"
+                   HorizontalAlignment="Center" Foreground="#1D1D1F" LetterSpacing="-0.3"/>
+        <TextBlock Text="სამშენებლო სამართავი სისტემა" FontSize="13"
+                   HorizontalAlignment="Center" Foreground="#86868B"/>
+      </StackPanel>
+
+      <!-- Fields -->
+      <StackPanel Spacing="16">
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="სერვერის მისამართი" FontSize="12" FontWeight="500" Foreground="#6E6E73"/>
+          <TextBox Text="{Binding ServerUrl}" Watermark="http://localhost:5295"
+                   Background="White" BorderBrush="Transparent" BorderThickness="1.5"
+                   CornerRadius="10" Padding="13,12" FontSize="14" Foreground="#1D1D1F"/>
         </StackPanel>
 
-        <Border Height="1" Background="#F2F2F7" Margin="0,0,0,24"/>
+        <StackPanel Spacing="6">
+          <TextBlock Text="მომხმარებელი" FontSize="12" FontWeight="500" Foreground="#6E6E73"/>
+          <TextBox Text="{Binding Username}" Watermark="admin"
+                   Background="White" BorderBrush="Transparent" BorderThickness="1.5"
+                   CornerRadius="10" Padding="13,12" FontSize="14" Foreground="#1D1D1F"/>
+        </StackPanel>
 
-        <!-- Fields -->
-        <StackPanel Spacing="16">
+        <StackPanel Spacing="6">
+          <TextBlock Text="პაროლი" FontSize="12" FontWeight="500" Foreground="#6E6E73"/>
+          <TextBox Text="{Binding Password}" PasswordChar="●" Watermark="••••••••"
+                   Background="White" BorderBrush="Transparent" BorderThickness="1.5"
+                   CornerRadius="10" Padding="13,12" FontSize="14" Foreground="#1D1D1F"/>
+        </StackPanel>
 
-          <StackPanel Spacing="6">
-            <TextBlock Text="სერვერის მისამართი" FontSize="12" FontWeight="500" Foreground="#6E6E73"/>
-            <TextBox Text="{Binding ServerUrl}" Watermark="http://localhost:5295"
-                     Background="#F2F2F7" BorderBrush="Transparent" BorderThickness="1.5"
-                     CornerRadius="10" Padding="13,12" FontSize="14" Foreground="#1D1D1F"/>
-          </StackPanel>
+        <!-- Error -->
+        <Border Background="#FFF0F0" CornerRadius="10" Padding="13,10"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <TextBlock Text="{Binding ErrorMessage}" Foreground="#FF3B30"
+                     FontSize="13" TextWrapping="Wrap"/>
+        </Border>
 
-          <StackPanel Spacing="6">
-            <TextBlock Text="მომხმარებელი" FontSize="12" FontWeight="500" Foreground="#6E6E73"/>
-            <TextBox Text="{Binding Username}" Watermark="admin"
-                     Background="#F2F2F7" BorderBrush="Transparent" BorderThickness="1.5"
-                     CornerRadius="10" Padding="13,12" FontSize="14" Foreground="#1D1D1F"/>
-          </StackPanel>
-
-          <StackPanel Spacing="6">
-            <TextBlock Text="პაროლი" FontSize="12" FontWeight="500" Foreground="#6E6E73"/>
-            <TextBox Text="{Binding Password}" PasswordChar="●" Watermark="••••••••"
-                     Background="#F2F2F7" BorderBrush="Transparent" BorderThickness="1.5"
-                     CornerRadius="10" Padding="13,12" FontSize="14" Foreground="#1D1D1F"/>
-          </StackPanel>
-
-          <!-- Error -->
-          <Border Background="#FFF0F0" CornerRadius="10" Padding="13,10"
-                  IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-            <TextBlock Text="{Binding ErrorMessage}" Foreground="#FF3B30"
-                       FontSize="13" TextWrapping="Wrap"/>
-          </Border>
-
-          <!-- Login Button -->
-          <Button Content="შესვლა" Command="{Binding LoginCommand}"
+        <!-- Buttons -->
+        <Grid ColumnDefinitions="*,12,*" Margin="0,4,0,0">
+          <Button Grid.Column="0" Content="გამოსვლა" Click="OnExitClick"
+                  Classes="ghost"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Height="46" CornerRadius="12" FontSize="15" FontWeight="SemiBold"/>
+          <Button Grid.Column="2" Content="შესვლა" Command="{Binding LoginCommand}"
                   IsEnabled="{Binding !IsBusy}"
+                  IsDefault="True"
                   Classes="primary"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Height="46" CornerRadius="12" FontSize="15" FontWeight="SemiBold"
-                  Margin="0,4,0,0"/>
+                  Height="46" CornerRadius="12" FontSize="15" FontWeight="SemiBold"/>
+        </Grid>
 
-          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}"
-                       Height="2" CornerRadius="1" Foreground="#0071E3" Background="Transparent"/>
-        </StackPanel>
-
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}"
+                     Height="2" CornerRadius="1" Foreground="#0071E3" Background="Transparent"/>
       </StackPanel>
-    </Border>
+
+    </StackPanel>
   </Grid>
 
   <Window.Styles>

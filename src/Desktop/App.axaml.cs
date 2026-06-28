@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using ConstructionManager.Desktop.Services;
@@ -19,6 +20,9 @@ public partial class App : Application
             var loginVm = new LoginViewModel(api);
             var loginWindow = new LoginWindow { DataContext = loginVm };
 
+            desktop.MainWindow = loginWindow;
+            desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
+
             loginVm.LoginSuccessful += () =>
             {
                 var mainVm = new MainViewModel(api);
@@ -32,17 +36,18 @@ public partial class App : Application
                         var mv = new MainViewModel(api);
                         var mw = new MainWindow { DataContext = mv };
                         mv.LogoutRequested += () => { };
+                        desktop.MainWindow = mw;
                         mw.Show();
                         newLoginWin.Close();
                     };
+                    desktop.MainWindow = newLoginWin;
                     newLoginWin.Show();
                     mainWindow.Close();
                 };
+                desktop.MainWindow = mainWindow;
                 mainWindow.Show();
                 loginWindow.Close();
             };
-
-            desktop.MainWindow = loginWindow;
         }
 
         base.OnFrameworkInitializationCompleted();

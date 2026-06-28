@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,7 +21,7 @@ public partial class LoginViewModel(ApiClient api) : ViewModelBase
     {
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
-            ErrorMessage = "áƒ¨áƒ”áƒ˜áƒ§áƒ•áƒáƒœáƒ”áƒ— áƒ›áƒáƒ›áƒ®áƒ›áƒáƒ áƒ”áƒ‘áƒ”áƒšáƒ˜ áƒ“áƒ áƒžáƒáƒ áƒáƒšáƒ˜";
+            ErrorMessage = "შეიყვანეთ მომხმარებელი და პაროლი";
             return;
         }
 
@@ -35,11 +35,11 @@ public partial class LoginViewModel(ApiClient api) : ViewModelBase
             if (success)
                 LoginSuccessful?.Invoke();
             else
-                ErrorMessage = error ?? "áƒ¨áƒ”áƒªáƒ“áƒáƒ›áƒ";
+                ErrorMessage = error ?? "მომხმარებელი ან პაროლი არასწორია";
         }
         catch (Exception ex)
         {
-            ErrorMessage = $"áƒ¡áƒ”áƒ áƒ•áƒ”áƒ áƒ—áƒáƒœ áƒ™áƒáƒ•áƒ¨áƒ˜áƒ áƒ˜ áƒ•áƒ”áƒ  áƒ›áƒáƒ®áƒ”áƒ áƒ®áƒ“áƒ: {ex.Message}";
+            ErrorMessage = $"სერვერთან კავშირი ვერ მოხერხდა: {ex.Message}";
         }
         finally
         {
@@ -47,5 +47,3 @@ public partial class LoginViewModel(ApiClient api) : ViewModelBase
         }
     }
 }
-
-
