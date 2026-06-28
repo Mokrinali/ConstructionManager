@@ -15,8 +15,8 @@ public partial class EquipmentLogsViewModel(ApiClient api) : ViewModelBase
     [ObservableProperty] private ObservableCollection<EquipmentLogDto> _logs = [];
     [ObservableProperty] private ObservableCollection<SiteDto> _sites = [];
     [ObservableProperty] private SiteDto? _filterSite;
-    [ObservableProperty] private DateTimeOffset? _filterFrom = DateTimeOffset.Now.AddDays(-30);
-    [ObservableProperty] private DateTimeOffset? _filterTo = DateTimeOffset.Now;
+    [ObservableProperty] private DateTime? _filterFrom = DateTime.Today.AddDays(-30);
+    [ObservableProperty] private DateTime? _filterTo = DateTime.Today;
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _statusMessage = "";
 

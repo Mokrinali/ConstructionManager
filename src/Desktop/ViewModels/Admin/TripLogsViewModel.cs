@@ -17,14 +17,14 @@ public partial class TripLogsViewModel(ApiClient api) : ViewModelBase
     [ObservableProperty] private ObservableCollection<ContractorDto> _contractors = [];
     [ObservableProperty] private ObservableCollection<WorkTypeDto> _workTypes = [];
     [ObservableProperty] private SiteDto? _filterSite;
-    [ObservableProperty] private DateTimeOffset? _filterFrom = DateTimeOffset.Now.AddDays(-30);
-    [ObservableProperty] private DateTimeOffset? _filterTo = DateTimeOffset.Now;
+    [ObservableProperty] private DateTime? _filterFrom = DateTime.Today.AddDays(-30);
+    [ObservableProperty] private DateTime? _filterTo = DateTime.Today;
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _statusMessage = "";
     [ObservableProperty] private bool _isAdding;
     [ObservableProperty] private string _addCode = "";
     [ObservableProperty] private WorkTypeDto? _addWorkType;
-    [ObservableProperty] private DateTimeOffset _addDate = DateTimeOffset.Now;
+    [ObservableProperty] private DateTime _addDate = DateTime.Today;
     [ObservableProperty] private string _addTripCount = "1";
 
     public async Task LoadAsync()

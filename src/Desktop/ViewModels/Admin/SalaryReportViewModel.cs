@@ -36,8 +36,8 @@ public partial class SalaryReportViewModel : ViewModelBase
 {
     private readonly ApiClient _api;
 
-    [ObservableProperty] private DateTimeOffset? _from = new DateTimeOffset(DateTime.Today.AddDays(-30));
-    [ObservableProperty] private DateTimeOffset? _to = new DateTimeOffset(DateTime.Today);
+    [ObservableProperty] private DateTime? _from = DateTime.Today.AddDays(-30);
+    [ObservableProperty] private DateTime? _to = DateTime.Today;
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _statusMessage = "";
     [ObservableProperty] private decimal _totalNet;
@@ -62,8 +62,8 @@ public partial class SalaryReportViewModel : ViewModelBase
         StatusMessage = "";
         try
         {
-            var from = DateOnly.FromDateTime(From.Value.DateTime);
-            var to = DateOnly.FromDateTime(To.Value.DateTime);
+            var from = DateOnly.FromDateTime(From.Value);
+            var to = DateOnly.FromDateTime(To.Value);
             var report = await _api.GetPayrollAsync(from, to);
             Entries.Clear();
             if (report != null)
@@ -90,8 +90,8 @@ public partial class SalaryReportViewModel : ViewModelBase
         StatusMessage = "";
         try
         {
-            var from = DateOnly.FromDateTime(From.Value.DateTime);
-            var to = DateOnly.FromDateTime(To.Value.DateTime);
+            var from = DateOnly.FromDateTime(From.Value);
+            var to = DateOnly.FromDateTime(To.Value);
             var bytes = await _api.ExportPayrollAsync(from, to);
             if (bytes != null)
             {
