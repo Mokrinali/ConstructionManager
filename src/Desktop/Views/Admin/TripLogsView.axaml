@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConstructionManager.Desktop.ViewModels.Admin"
+             x:Class="ConstructionManager.Desktop.Views.Admin.TripLogsView"
+             x:DataType="vm:TripLogsViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="28,24">
+
+    <!-- Header -->
+    <TextBlock Grid.Row="0" Text="რეისების ლოგები" FontSize="26" FontWeight="Bold"
+               Foreground="#1D1D1F" LetterSpacing="-0.4" Margin="0,0,0,20"/>
+
+    <!-- Filters -->
+    <Border Grid.Row="1" Background="White" CornerRadius="14"
+            BoxShadow="0 1 4 0 #08000000, 0 4 20 0 #07000000"
+            Padding="16,13" Margin="0,0,0,14">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+        <ComboBox Grid.Column="0" ItemsSource="{Binding Sites}" SelectedItem="{Binding FilterSite}"
+                  DisplayMemberBinding="{Binding Name}" PlaceholderText="ყველა ობიექტი"
+                  Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10"
+                  HorizontalAlignment="Stretch" Padding="12,9"/>
+        <CalendarDatePicker Grid.Column="1" SelectedDate="{Binding FilterFrom}"
+                            Watermark="დაწყება" Background="#F2F2F7" CornerRadius="10"/>
+        <CalendarDatePicker Grid.Column="2" SelectedDate="{Binding FilterTo}"
+                            Watermark="დასრულება" Background="#F2F2F7" CornerRadius="10"/>
+        <Button Grid.Column="3" Content="ძებნა" Command="{Binding RefreshCommand}"
+                Classes="primary" Padding="16,9" FontSize="13" FontWeight="500"/>
+        <Button Grid.Column="4" Content="+ დამატება" Command="{Binding StartAddCommand}"
+                Classes="warning" Padding="16,9" FontSize="13" FontWeight="500"/>
+        <Button Grid.Column="5" Content="Excel" Command="{Binding ExportExcelCommand}"
+                Classes="success" Padding="16,9" FontSize="13" FontWeight="500"/>
+        <TextBlock Grid.Column="6" Text="{Binding StatusMessage}"
+                   VerticalAlignment="Center" Foreground="#6E6E73" FontSize="13"/>
+      </Grid>
+    </Border>
+
+    <!-- Table -->
+    <Border Grid.Row="2" Background="White" CornerRadius="14"
+            BoxShadow="0 1 4 0 #08000000, 0 4 20 0 #07000000"
+            ClipToBounds="True">
+      <DataGrid ItemsSource="{Binding Logs}" IsReadOnly="True" AutoGenerateColumns="False"
+                CanUserResizeColumns="True" GridLinesVisibility="Horizontal" BorderThickness="0">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="კონტრაქტორი" Binding="{Binding ContractorName}" Width="*"/>
+          <DataGridTextColumn Header="სამუშაო ტიპი" Binding="{Binding WorkTypeName}" Width="*"/>
+          <DataGridTextColumn Header="თარიღი" Binding="{Binding Date}" Width="110"/>
+          <DataGridTextColumn Header="რეისი" Binding="{Binding TripCount}" Width="80"/>
+          <DataGridTextColumn Header="სულ ₾" Binding="{Binding TotalAmount, StringFormat='{}{0:F2}'}" Width="100"/>
+          <DataGridTemplateColumn Header="წაშლა" Width="90">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <Button Content="🗑" Classes="icon-del"
+                        Command="{Binding $parent[UserControl].DataContext.DeleteCommand}"
+                        CommandParameter="{Binding}" Margin="4,0" VerticalAlignment="Center"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+
+    <!-- Add Panel -->
+    <Border Grid.Row="3" Background="White" CornerRadius="14"
+            BoxShadow="0 1 4 0 #08000000, 0 4 20 0 #07000000"
+            Padding="20,16" Margin="0,12,0,0" IsVisible="{Binding IsAdding}">
+      <Grid ColumnDefinitions="*,*,Auto,*,Auto,Auto" ColumnSpacing="10">
+        <TextBox Grid.Column="0" Text="{Binding AddCode}" Watermark="კონტრ. კოდი *"
+                 Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10" Padding="12,10"/>
+        <ComboBox Grid.Column="1" ItemsSource="{Binding WorkTypes}" SelectedItem="{Binding AddWorkType}"
+                  DisplayMemberBinding="{Binding Name}" PlaceholderText="სამ. ტიპი *"
+                  Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10"
+                  HorizontalAlignment="Stretch" Padding="12,9"/>
+        <CalendarDatePicker Grid.Column="2" SelectedDate="{Binding AddDate}"
+                            Background="#F2F2F7" CornerRadius="10"/>
+        <TextBox Grid.Column="3" Text="{Binding AddTripCount}" Watermark="რეისების რ-ბა *"
+                 Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10" Padding="12,10"/>
+        <Button Grid.Column="4" Content="შენახვა" Command="{Binding SaveAddCommand}"
+                Classes="success" Padding="18,10" FontSize="13" FontWeight="500"/>
+        <Button Grid.Column="5" Content="გაუქმება" Command="{Binding CancelAddCommand}"
+                Classes="ghost" Padding="18,10" FontSize="13" FontWeight="500"/>
+      </Grid>
+    </Border>
+
+  </Grid>
+</UserControl>

@@ -1,0 +1,151 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ConstructionManager.Desktop.ViewModels"
+        xmlns:views="using:ConstructionManager.Desktop.Views"
+        x:Class="ConstructionManager.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Construction Manager"
+        Width="1280" Height="800"
+        WindowStartupLocation="CenterScreen"
+        Background="#F5F5F7">
+
+  <Grid ColumnDefinitions="240,*">
+
+    <!-- Sidebar -->
+    <Border Grid.Column="0" Background="#1C1C1E">
+      <DockPanel>
+
+        <!-- Logo -->
+        <Border DockPanel.Dock="Top" Padding="20,22,20,18"
+                BorderBrush="#2C2C2E" BorderThickness="0,0,0,1">
+          <StackPanel Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <TextBlock Text="🏗" FontSize="22"/>
+              <StackPanel>
+                <TextBlock Text="Construction" FontSize="15" FontWeight="Bold" Foreground="White" LineHeight="18"/>
+                <TextBlock Text="Manager" FontSize="15" FontWeight="Bold" Foreground="#0A84FF" LineHeight="18"/>
+              </StackPanel>
+            </StackPanel>
+            <Border Background="#2C2C2E" CornerRadius="8" Padding="10,6">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Border Width="22" Height="22" CornerRadius="11" Background="#0071E3">
+                  <TextBlock Text="A" FontSize="11" FontWeight="Bold" Foreground="White"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="{Binding Username}" FontSize="12" Foreground="#EBEBF5"
+                           VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Logout -->
+        <Border DockPanel.Dock="Bottom" Padding="16,14">
+          <Button Content="გასვლა" Command="{Binding LogoutCommand}"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Background="#2C2C2E" Foreground="#FF453A"
+                  CornerRadius="10" Height="36" FontSize="13" FontWeight="500">
+            <Button.Styles>
+              <Style Selector="Button:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="#3A3A3C"/>
+              </Style>
+            </Button.Styles>
+          </Button>
+        </Border>
+
+        <!-- Navigation -->
+        <ScrollViewer DockPanel.Dock="Top">
+          <StackPanel Margin="12,16,12,0" Spacing="2">
+
+            <TextBlock Text="ᲙᲘᲝᲡᲙᲘ" FontSize="10" FontWeight="700"
+                       Foreground="#6E6E73" Margin="10,0,0,6" LetterSpacing="0.8"/>
+            <Button Content="🏗  ტექნიკის კიოსკი" Command="{Binding ShowEquipmentKioskCommand}"
+                    Classes.nav-active="{Binding ActiveSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='equip-kiosk'}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Padding="12,9" CornerRadius="9" Background="Transparent"
+                    Foreground="#EBEBF5" FontSize="13"/>
+            <Button Content="👤  დღიურების კიოსკი" Command="{Binding ShowAttendanceKioskCommand}"
+                    Classes.nav-active="{Binding ActiveSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='attend-kiosk'}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Padding="12,9" CornerRadius="9" Background="Transparent"
+                    Foreground="#EBEBF5" FontSize="13"/>
+
+            <TextBlock Text="ᲢᲔᲥᲜᲘᲙᲐ" FontSize="10" FontWeight="700"
+                       Foreground="#6E6E73" Margin="10,18,0,6" LetterSpacing="0.8"/>
+            <Button Content="🔧  კონტრაქტორები" Command="{Binding ShowContractorsCommand}"
+                    Classes.nav-active="{Binding ActiveSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='contractors'}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Padding="12,9" CornerRadius="9" Background="Transparent"
+                    Foreground="#EBEBF5" FontSize="13"/>
+            <Button Content="🚛  ტექნიკა" Command="{Binding ShowEquipmentCommand}"
+                    Classes.nav-active="{Binding ActiveSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='equipment'}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Padding="12,9" CornerRadius="9" Background="Transparent"
+                    Foreground="#EBEBF5" FontSize="13"/>
+            <Button Content="📋  შ/გ ლოგები" Command="{Binding ShowEquipmentLogsCommand}"
+                    Classes.nav-active="{Binding ActiveSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='equip-logs'}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Padding="12,9" CornerRadius="9" Background="Transparent"
+                    Foreground="#EBEBF5" FontSize="13"/>
+            <Button Content="🚌  რეისები" Command="{Binding ShowTripLogsCommand}"
+                    Classes.nav-active="{Binding ActiveSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='trip-logs'}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Padding="12,9" CornerRadius="9" Background="Transparent"
+                    Foreground="#EBEBF5" FontSize="13"/>
+
+            <TextBlock Text="ᲓᲦᲘᲣᲠᲔᲑᲘ" FontSize="10" FontWeight="700"
+                       Foreground="#6E6E73" Margin="10,18,0,6" LetterSpacing="0.8"/>
+            <Button Content="👥  თანამშრომლები" Command="{Binding ShowEmployeesCommand}"
+                    Classes.nav-active="{Binding ActiveSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='employees'}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Padding="12,9" CornerRadius="9" Background="Transparent"
+                    Foreground="#EBEBF5" FontSize="13"/>
+            <Button Content="📅  გამოცხადება" Command="{Binding ShowAttendanceLogsCommand}"
+                    Classes.nav-active="{Binding ActiveSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='attend-logs'}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Padding="12,9" CornerRadius="9" Background="Transparent"
+                    Foreground="#EBEBF5" FontSize="13"/>
+
+            <TextBlock Text="ᲐᲓᲛᲘᲜᲘ" FontSize="10" FontWeight="700"
+                       Foreground="#6E6E73" Margin="10,18,0,6" LetterSpacing="0.8"/>
+            <Button Content="🏢  ობიექტები" Command="{Binding ShowSitesCommand}"
+                    Classes.nav-active="{Binding ActiveSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='sites'}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Padding="12,9" CornerRadius="9" Background="Transparent"
+                    Foreground="#EBEBF5" FontSize="13"/>
+
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <!-- Content -->
+    <Border Grid.Column="1" Background="#F5F5F7">
+      <ContentControl Content="{Binding CurrentView}">
+        <ContentControl.DataTemplates>
+          <DataTemplate DataType="vm:EquipmentKioskViewModel">
+            <views:EquipmentKioskView/>
+          </DataTemplate>
+          <DataTemplate DataType="vm:AttendanceKioskViewModel">
+            <views:AttendanceKioskView/>
+          </DataTemplate>
+        </ContentControl.DataTemplates>
+      </ContentControl>
+    </Border>
+
+  </Grid>
+
+  <Window.Styles>
+    <Style Selector="Button.nav-active">
+      <Setter Property="Background" Value="#0071E3"/>
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+    <Style Selector="Button.nav-active:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#0077ED"/>
+    </Style>
+    <Style Selector="Button:not(.nav-active):pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#3A3A3C"/>
+    </Style>
+  </Window.Styles>
+
+</Window>

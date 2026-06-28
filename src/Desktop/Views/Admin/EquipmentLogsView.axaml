@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConstructionManager.Desktop.ViewModels.Admin"
+             x:Class="ConstructionManager.Desktop.Views.Admin.EquipmentLogsView"
+             x:DataType="vm:EquipmentLogsViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*" Margin="28,24">
+
+    <!-- Header -->
+    <TextBlock Grid.Row="0" Text="ტექნიკის შ/გ ლოგები" FontSize="26" FontWeight="Bold"
+               Foreground="#1D1D1F" LetterSpacing="-0.4" Margin="0,0,0,20"/>
+
+    <!-- Filters -->
+    <Border Grid.Row="1" Background="White" CornerRadius="14"
+            BoxShadow="0 1 4 0 #08000000, 0 4 20 0 #07000000"
+            Padding="16,13" Margin="0,0,0,14">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+        <ComboBox Grid.Column="0" ItemsSource="{Binding Sites}" SelectedItem="{Binding FilterSite}"
+                  DisplayMemberBinding="{Binding Name}" PlaceholderText="ყველა ობიექტი"
+                  Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10"
+                  HorizontalAlignment="Stretch" Padding="12,9"/>
+        <CalendarDatePicker Grid.Column="1" SelectedDate="{Binding FilterFrom}"
+                            Watermark="დაწყება" Background="#F2F2F7" CornerRadius="10"/>
+        <CalendarDatePicker Grid.Column="2" SelectedDate="{Binding FilterTo}"
+                            Watermark="დასრულება" Background="#F2F2F7" CornerRadius="10"/>
+        <Button Grid.Column="3" Content="ძებნა" Command="{Binding RefreshCommand}"
+                Classes="primary" Padding="16,9" FontSize="13" FontWeight="500"/>
+        <Button Grid.Column="4" Content="Excel" Command="{Binding ExportExcelCommand}"
+                Classes="success" Padding="16,9" FontSize="13" FontWeight="500"/>
+        <TextBlock Grid.Column="5" Text="{Binding StatusMessage}"
+                   VerticalAlignment="Center" Foreground="#6E6E73" FontSize="13"/>
+      </Grid>
+    </Border>
+
+    <!-- Logs Table -->
+    <Border Grid.Row="2" Background="White" CornerRadius="14"
+            BoxShadow="0 1 4 0 #08000000, 0 4 20 0 #07000000"
+            ClipToBounds="True">
+      <DataGrid ItemsSource="{Binding Logs}" IsReadOnly="True" AutoGenerateColumns="False"
+                CanUserResizeColumns="True" GridLinesVisibility="Horizontal" BorderThickness="0">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="სახ. ნომერი" Binding="{Binding PlateNumber}" Width="130"/>
+          <DataGridTextColumn Header="კონტრაქტორი" Binding="{Binding ContractorName}" Width="*"/>
+          <DataGridTextColumn Header="ობიექტი" Binding="{Binding SiteName}" Width="130"/>
+          <DataGridTextColumn Header="შესვლა" Binding="{Binding EntryTime, StringFormat='{}{0:dd/MM HH:mm}'}" Width="130"/>
+          <DataGridTextColumn Header="გასვლა" Binding="{Binding ExitTime, StringFormat='{}{0:dd/MM HH:mm}'}" Width="130"/>
+          <DataGridTextColumn Header="ზეგანაკვ." Binding="{Binding OvertimeHours, StringFormat='{}{0:F1} სთ'}" Width="100"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+
+  </Grid>
+</UserControl>

@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConstructionManager.Desktop.ViewModels.Admin"
+             x:Class="ConstructionManager.Desktop.Views.Admin.SitesView"
+             x:DataType="vm:SitesViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="28,24">
+
+    <!-- Header -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+      <StackPanel>
+        <TextBlock Text="სამშენებლო ობიექტები" FontSize="26" FontWeight="Bold"
+                   Foreground="#1D1D1F" LetterSpacing="-0.4"/>
+        <TextBlock Text="{Binding StatusMessage}" FontSize="13" Foreground="#34C759" Margin="0,2,0,0"/>
+      </StackPanel>
+      <Button Grid.Column="1" Content="+ ახალი ობიექტი" Command="{Binding StartNewCommand}"
+              Classes="primary" Padding="18,10" Height="38" FontSize="13" FontWeight="500"
+              VerticalAlignment="Center"/>
+    </Grid>
+
+    <!-- Table -->
+    <Border Grid.Row="2" Background="White" CornerRadius="14"
+            BoxShadow="0 1 4 0 #08000000, 0 4 20 0 #07000000"
+            ClipToBounds="True">
+      <DataGrid ItemsSource="{Binding Sites}" IsReadOnly="True" AutoGenerateColumns="False"
+                CanUserReorderColumns="False" CanUserResizeColumns="True"
+                GridLinesVisibility="Horizontal" BorderThickness="0">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
+          <DataGridTextColumn Header="სახელი" Binding="{Binding Name}" Width="*"/>
+          <DataGridTextColumn Header="მისამართი" Binding="{Binding Address}" Width="*"/>
+          <DataGridTemplateColumn Header="მოქმედება" Width="130">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="4,0" VerticalAlignment="Center">
+                  <Button Content="✏" Classes="icon-edit"
+                          Command="{Binding $parent[UserControl].DataContext.StartEditCommand}"
+                          CommandParameter="{Binding}"/>
+                  <Button Content="🗑" Classes="icon-del"
+                          Command="{Binding $parent[UserControl].DataContext.DeleteCommand}"
+                          CommandParameter="{Binding}"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+
+    <!-- Edit Panel -->
+    <Border Grid.Row="3" Background="White" CornerRadius="14"
+            BoxShadow="0 1 4 0 #08000000, 0 4 20 0 #07000000"
+            Padding="20,16" Margin="0,12,0,0" IsVisible="{Binding IsEditing}">
+      <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="10">
+        <TextBox Grid.Column="0" Text="{Binding EditName}" Watermark="ობიექტის სახელი *"
+                 Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10" Padding="12,10"/>
+        <TextBox Grid.Column="1" Text="{Binding EditAddress}" Watermark="მისამართი"
+                 Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10" Padding="12,10"/>
+        <Button Grid.Column="2" Content="შენახვა" Command="{Binding SaveCommand}"
+                Classes="success" Padding="18,10" FontSize="13" FontWeight="500"/>
+        <Button Grid.Column="3" Content="გაუქმება" Command="{Binding CancelCommand}"
+                Classes="ghost" Padding="18,10" FontSize="13" FontWeight="500"/>
+      </Grid>
+    </Border>
+
+  </Grid>
+</UserControl>

@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConstructionManager.Desktop.ViewModels"
+             x:Class="ConstructionManager.Desktop.Views.EquipmentKioskView"
+             x:DataType="vm:EquipmentKioskViewModel">
+
+  <Grid RowDefinitions="Auto,*" Margin="32,28,32,28">
+
+    <!-- Header -->
+    <StackPanel Grid.Row="0" Margin="0,0,0,24">
+      <TextBlock Text="ტექნიკის კიოსკი" FontSize="28" FontWeight="Bold"
+                 Foreground="#1D1D1F" LetterSpacing="-0.5"/>
+      <TextBlock Text="შეიყვანეთ კონტრაქტორის კოდი და სახ. ნომერი" FontSize="14"
+                 Foreground="#6E6E73" Margin="0,4,0,0"/>
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="20">
+
+      <!-- Input Card -->
+      <Border Grid.Column="0" Background="White" CornerRadius="18"
+              BoxShadow="0 1 4 0 #08000000, 0 8 32 0 #09000000" Padding="32">
+        <StackPanel Spacing="0" VerticalAlignment="Center">
+
+          <TextBlock Text="მონაცემების შეყვანა" FontSize="17" FontWeight="SemiBold"
+                     Foreground="#1D1D1F" Margin="0,0,0,24"/>
+
+          <StackPanel Spacing="8" Margin="0,0,0,18">
+            <TextBlock Text="კონტრაქტორის კოდი" FontSize="12" FontWeight="500" Foreground="#6E6E73"/>
+            <TextBox Text="{Binding ContractorCode}" Watermark="მაგ: 12345"
+                     Background="#F2F2F7" BorderBrush="Transparent" BorderThickness="1.5"
+                     CornerRadius="12" Padding="16,14" FontSize="20"
+                     HorizontalContentAlignment="Center"/>
+          </StackPanel>
+
+          <StackPanel Spacing="8" Margin="0,0,0,28">
+            <TextBlock Text="ტექნიკის სახ. ნომერი" FontSize="12" FontWeight="500" Foreground="#6E6E73"/>
+            <TextBox Text="{Binding PlateNumber}" Watermark="მაგ: AA-000-BB"
+                     Background="#F2F2F7" BorderBrush="Transparent" BorderThickness="1.5"
+                     CornerRadius="12" Padding="16,14" FontSize="20"
+                     HorizontalContentAlignment="Center"/>
+          </StackPanel>
+
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}"
+                       Height="2" CornerRadius="1" Foreground="#0071E3"
+                       Background="Transparent" Margin="0,0,0,16"/>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Button Grid.Column="0" Content="შესვლა →" Command="{Binding EntryCommand}"
+                    IsEnabled="{Binding !IsBusy}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Height="52" CornerRadius="12" FontSize="16" FontWeight="SemiBold"
+                    Background="#34C759" Foreground="White">
+              <Button.Styles>
+                <Style Selector="Button:pointerover /template/ ContentPresenter">
+                  <Setter Property="Background" Value="#30D158"/>
+                </Style>
+              </Button.Styles>
+            </Button>
+            <Button Grid.Column="1" Content="← გასვლა" Command="{Binding ExitCommand}"
+                    IsEnabled="{Binding !IsBusy}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Height="52" CornerRadius="12" FontSize="16" FontWeight="SemiBold"
+                    Background="#FF3B30" Foreground="White">
+              <Button.Styles>
+                <Style Selector="Button:pointerover /template/ ContentPresenter">
+                  <Setter Property="Background" Value="#FF453A"/>
+                </Style>
+              </Button.Styles>
+            </Button>
+          </Grid>
+
+        </StackPanel>
+      </Border>
+
+      <!-- Result Card -->
+      <Border Grid.Column="1" CornerRadius="18"
+              BoxShadow="0 1 4 0 #08000000, 0 8 32 0 #09000000"
+              IsVisible="{Binding ShowResult}">
+        <Border.Background>
+          <SolidColorBrush Color="White"/>
+        </Border.Background>
+        <Grid RowDefinitions="*" VerticalAlignment="Stretch">
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                      Spacing="0" Margin="32">
+
+            <!-- Success state -->
+            <StackPanel IsVisible="{Binding IsSuccess}" HorizontalAlignment="Center" Spacing="0">
+              <Border Width="72" Height="72" CornerRadius="36" Margin="0,0,0,20"
+                      HorizontalAlignment="Center">
+                <Border.Background>
+                  <SolidColorBrush Color="#34C759" Opacity="0.12"/>
+                </Border.Background>
+                <TextBlock Text="✓" FontSize="36" FontWeight="Bold"
+                           Foreground="#34C759"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <TextBlock Text="{Binding StatusMessage}" FontSize="18" FontWeight="SemiBold"
+                         HorizontalAlignment="Center" TextAlignment="Center"
+                         Foreground="#1D1D1F" TextWrapping="Wrap" Margin="0,0,0,16"/>
+              <TextBlock Text="{Binding LastAction}" FontSize="14"
+                         HorizontalAlignment="Center" Foreground="#6E6E73"
+                         TextAlignment="Center" Margin="0,0,0,8"/>
+              <TextBlock Text="{Binding LastTime}" FontSize="36" FontWeight="Bold"
+                         HorizontalAlignment="Center" Foreground="#0071E3"/>
+            </StackPanel>
+
+            <!-- Error state -->
+            <StackPanel IsVisible="{Binding !IsSuccess}" HorizontalAlignment="Center" Spacing="0">
+              <Border Width="72" Height="72" CornerRadius="36" Margin="0,0,0,20"
+                      HorizontalAlignment="Center">
+                <Border.Background>
+                  <SolidColorBrush Color="#FF3B30" Opacity="0.1"/>
+                </Border.Background>
+                <TextBlock Text="✕" FontSize="32" FontWeight="Bold"
+                           Foreground="#FF3B30"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <TextBlock Text="{Binding StatusMessage}" FontSize="17" FontWeight="SemiBold"
+                         HorizontalAlignment="Center" TextAlignment="Center"
+                         Foreground="#FF3B30" TextWrapping="Wrap" Margin="0,0,0,8"/>
+              <TextBlock Text="გთხოვთ სცადოთ თავიდან" FontSize="14"
+                         HorizontalAlignment="Center" Foreground="#6E6E73"/>
+            </StackPanel>
+
+          </StackPanel>
+        </Grid>
+      </Border>
+
+    </Grid>
+  </Grid>
+
+  <UserControl.Styles>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="#0071E3"/>
+      <Setter Property="Background" Value="White"/>
+    </Style>
+  </UserControl.Styles>
+</UserControl>

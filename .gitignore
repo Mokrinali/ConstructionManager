@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Migrations (optional — keep if you want)
+# src/API/Migrations/
+
+# Secrets / config
+appsettings.Development.json
+appsettings.Production.json
+
+# Photos
+src/API/Photos/
+
+# OS
+.DS_Store
+Thumbs.db

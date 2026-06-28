@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:ConstructionManager.Desktop.ViewModels.Admin"
+             x:Class="ConstructionManager.Desktop.Views.Admin.ContractorsView"
+             x:DataType="vm:ContractorsViewModel">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="28,24">
+
+    <!-- Header -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+      <StackPanel>
+        <TextBlock Text="კონტრაქტორები" FontSize="26" FontWeight="Bold"
+                   Foreground="#1D1D1F" LetterSpacing="-0.4"/>
+        <TextBlock Text="{Binding StatusMessage}" FontSize="13" Foreground="#34C759" Margin="0,2,0,0"/>
+      </StackPanel>
+      <Button Grid.Column="1" Content="+ ახალი კონტრაქტორი" Command="{Binding StartNewCommand}"
+              Classes="primary" Padding="18,10" Height="38" FontSize="13" FontWeight="500"
+              VerticalAlignment="Center"/>
+    </Grid>
+
+    <!-- Table -->
+    <Border Grid.Row="1" Background="White" CornerRadius="14"
+            BoxShadow="0 1 4 0 #08000000, 0 4 20 0 #07000000"
+            ClipToBounds="True">
+      <DataGrid ItemsSource="{Binding Contractors}" IsReadOnly="True" AutoGenerateColumns="False"
+                CanUserResizeColumns="True" GridLinesVisibility="Horizontal" BorderThickness="0">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="კოდი" Binding="{Binding Code}" Width="80"/>
+          <DataGridTextColumn Header="სახელი" Binding="{Binding Name}" Width="*"/>
+          <DataGridTextColumn Header="ტიპი" Binding="{Binding Type}" Width="100"/>
+          <DataGridTextColumn Header="რეჟიმი" Binding="{Binding Mode}" Width="100"/>
+          <DataGridTextColumn Header="ტარიფი/დღე" Binding="{Binding DailyRate, StringFormat='{}{0:F2} ₾'}" Width="110"/>
+          <DataGridTextColumn Header="ობიექტი" Binding="{Binding SiteName}" Width="130"/>
+          <DataGridTemplateColumn Header="მოქმედება" Width="130">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="6" Margin="4,0" VerticalAlignment="Center">
+                  <Button Content="✏" Classes="icon-edit"
+                          Command="{Binding $parent[UserControl].DataContext.StartEditCommand}"
+                          CommandParameter="{Binding}"/>
+                  <Button Content="🗑" Classes="icon-del"
+                          Command="{Binding $parent[UserControl].DataContext.DeleteCommand}"
+                          CommandParameter="{Binding}"/>
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+
+    <!-- Edit Panel -->
+    <Border Grid.Row="2" Background="White" CornerRadius="14"
+            BoxShadow="0 1 4 0 #08000000, 0 4 20 0 #07000000"
+            Padding="20,16" Margin="0,12,0,0" IsVisible="{Binding IsEditing}">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+          <TextBox Grid.Column="0" Text="{Binding EditCode}" Watermark="კოდი *"
+                   Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10" Padding="12,10"
+                   IsEnabled="{Binding SelectedContractor, Converter={x:Static ObjectConverters.IsNull}}"/>
+          <TextBox Grid.Column="1" Text="{Binding EditName}" Watermark="სახელი *"
+                   Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10" Padding="12,10"/>
+          <ComboBox Grid.Column="2" ItemsSource="{Binding ContractorTypes}" SelectedItem="{Binding EditType}"
+                    Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10"
+                    HorizontalAlignment="Stretch" Padding="12,9"/>
+          <ComboBox Grid.Column="3" ItemsSource="{Binding ContractorModes}" SelectedItem="{Binding EditMode}"
+                    Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10"
+                    HorizontalAlignment="Stretch" Padding="12,9"/>
+        </Grid>
+        <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="10">
+          <TextBox Grid.Column="0" Text="{Binding EditDailyRate}" Watermark="ტარიფი/დღე (₾)"
+                   Background="#F2F2F7" BorderBrush="Transparent" CornerRadius="10" Padding="12,10"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding Sites}" SelectedItem="{Binding EditSite}"
+                    DisplayMemberBinding="{Binding Name}" Background="#F2F2F7" BorderBrush="Transparent"
+                    CornerRadius="10" HorizontalAlignment="Stretch" Padding="12,9"/>
+          <Button Grid.Column="2" Content="შენახვა" Command="{Binding SaveCommand}"
+                  Classes="success" Padding="18,10" FontSize="13" FontWeight="500"/>
+          <Button Grid.Column="3" Content="გაუქმება" Command="{Binding CancelCommand}"
+                  Classes="ghost" Padding="18,10" FontSize="13" FontWeight="500"/>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+  </Grid>
+</UserControl>
