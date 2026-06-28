@@ -88,6 +88,68 @@ public class ExcelService
         return ms.ToArray();
     }
 
+    public byte[] GeneratePayrollExcel(PayrollReportDto report)
+    {
+        using var wb = new XLWorkbook();
+        var ws = wb.Worksheets.Add("სახელფასო");
+
+        ws.Cell(1, 1).Value = $"სახელფასო ანგარიში: {report.From:dd/MM/yyyy} – {report.To:dd/MM/yyyy}";
+        ws.Cell(1, 1).Style.Font.Bold = true;
+        ws.Cell(1, 1).Style.Font.FontSize = 14;
+        ws.Range(1, 1, 1, 9).Merge();
+
+        var headers = new[] { "#", "სახელი გვარი", "პირ. ნომ.", "IBAN", "ლოკაცია", "სტატუსი", "ტარიფი", "სთ", "Net (₾)", "Gross (₾)" };
+        for (int i = 0; i < headers.Length; i++)
+        {
+            ws.Cell(2, i + 1).Value = headers[i];
+            ws.Cell(2, i + 1).Style.Font.Bold = true;
+            ws.Cell(2, i + 1).Style.Fill.BackgroundColor = XLColor.FromHtml("#1D3557");
+            ws.Cell(2, i + 1).Style.Font.FontColor = XLColor.White;
+        }
+
+        int row = 3;
+        foreach (var e in report.Entries)
+        {
+            var typeLabel = e.EmploymentType switch
+            {
+                EmploymentType.Hourly => "ფიზ. პირი",
+                EmploymentType.IndividualEntrepreneur => "ინდ. მეწარმე",
+                EmploymentType.Fixed => "ფიქსირებული",
+                _ => ""
+            };
+            ws.Cell(row, 1).Value = row - 2;
+            ws.Cell(row, 2).Value = e.FullName;
+            ws.Cell(row, 3).Value = e.PersonalId;
+            ws.Cell(row, 4).Value = e.Iban ?? "";
+            ws.Cell(row, 5).Value = e.SiteName;
+            ws.Cell(row, 6).Value = typeLabel;
+            ws.Cell(row, 7).Value = (double)e.Rate;
+            ws.Cell(row, 8).Value = (double)e.TotalHours;
+            ws.Cell(row, 9).Value = (double)e.Net;
+            ws.Cell(row, 10).Value = (double)e.Gross;
+
+            if (row % 2 == 0)
+                ws.Range(row, 1, row, 10).Style.Fill.BackgroundColor = XLColor.FromHtml("#F8F9FA");
+            row++;
+        }
+
+        // Totals row
+        ws.Cell(row, 8).Value = "სულ:";
+        ws.Cell(row, 8).Style.Font.Bold = true;
+        ws.Cell(row, 9).Value = (double)report.TotalNet;
+        ws.Cell(row, 9).Style.Font.Bold = true;
+        ws.Cell(row, 10).Value = (double)report.TotalGross;
+        ws.Cell(row, 10).Style.Font.Bold = true;
+
+        ws.Columns().AdjustToContents();
+        ws.Range(2, 1, row, 10).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+        ws.Range(2, 1, row, 10).Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+
+        using var ms = new MemoryStream();
+        wb.SaveAs(ms);
+        return ms.ToArray();
+    }
+
     public byte[] GenerateTripLogsExcel(List<TripLogDto> logs, string title)
     {
         using var wb = new XLWorkbook();

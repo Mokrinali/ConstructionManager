@@ -4,6 +4,7 @@
         x:Class="ConstructionManager.Desktop.Views.LoginWindow"
         x:DataType="vm:LoginViewModel"
         Title="Construction Manager"
+        Icon="/Assets/hardhat.ico"
         Width="420" Height="530"
         CanResize="False"
         SystemDecorations="None"

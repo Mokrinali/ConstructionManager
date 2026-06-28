@@ -83,4 +83,49 @@ public class EmployeesController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync();
         return NoContent();
     }
+
+    [HttpPost("seed")]
+    public async Task<IActionResult> Seed(List<SeedEmployeeRequest> employees)
+    {
+        var siteCache = new Dictionary<string, Site>();
+        int added = 0;
+
+        foreach (var req in employees)
+        {
+            if (await db.Employees.AnyAsync(e => e.PersonalId == req.PersonalId))
+                continue;
+
+            var siteName = string.IsNullOrWhiteSpace(req.SiteName) || req.SiteName == "0" || req.SiteName == "—"
+                ? "სხვა" : req.SiteName;
+
+            if (!siteCache.TryGetValue(siteName, out var site))
+            {
+                site = await db.Sites.FirstOrDefaultAsync(s => s.Name == siteName);
+                if (site == null)
+                {
+                    site = new Site { Name = siteName };
+                    db.Sites.Add(site);
+                    await db.SaveChangesAsync();
+                }
+                siteCache[siteName] = site;
+            }
+
+            db.Employees.Add(new Employee
+            {
+                PersonalId = req.PersonalId,
+                FullName = req.FullName,
+                Position = req.Position,
+                EmploymentType = req.EmploymentType,
+                HourlyRate = req.HourlyRate,
+                FixedSalary = req.FixedSalary,
+                Iban = req.Iban,
+                ContractNumber = req.ContractNumber,
+                SiteId = site.Id
+            });
+            added++;
+        }
+
+        await db.SaveChangesAsync();
+        return Ok(new { Added = added });
+    }
 }

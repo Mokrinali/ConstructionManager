@@ -2,9 +2,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ConstructionManager.Desktop.ViewModels"
         xmlns:views="using:ConstructionManager.Desktop.Views"
+        xmlns:adminViews="using:ConstructionManager.Desktop.Views.Admin"
+        xmlns:adminVm="using:ConstructionManager.Desktop.ViewModels.Admin"
         x:Class="ConstructionManager.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Construction Manager"
+        Icon="/Assets/hardhat.ico"
         Width="1280" Height="800"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F7">
@@ -106,6 +109,12 @@
                     Padding="12,9" CornerRadius="9" Background="Transparent"
                     Foreground="#EBEBF5" FontSize="13"/>
 
+            <Button Content="💰  სახელფასო" Command="{Binding ShowSalaryReportCommand}"
+                    Classes.nav-active="{Binding ActiveSection, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='salary'}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Padding="12,9" CornerRadius="9" Background="Transparent"
+                    Foreground="#EBEBF5" FontSize="13"/>
+
             <TextBlock Text="ᲐᲓᲛᲘᲜᲘ" FontSize="10" FontWeight="700"
                        Foreground="#6E6E73" Margin="10,18,0,6" LetterSpacing="0.8"/>
             <Button Content="🏢  ობიექტები" Command="{Binding ShowSitesCommand}"
@@ -128,6 +137,9 @@
           </DataTemplate>
           <DataTemplate DataType="vm:AttendanceKioskViewModel">
             <views:AttendanceKioskView/>
+          </DataTemplate>
+          <DataTemplate DataType="adminVm:SalaryReportViewModel">
+            <adminViews:SalaryReportView/>
           </DataTemplate>
         </ContentControl.DataTemplates>
       </ContentControl>

@@ -230,4 +230,17 @@ public class ApiClient
         var resp = await _http.GetAsync(q);
         return resp.IsSuccessStatusCode ? await resp.Content.ReadAsByteArrayAsync() : null;
     }
+
+    // Payroll
+    public Task<PayrollReportDto?> GetPayrollAsync(DateOnly from, DateOnly to) =>
+        _http.GetFromJsonAsync<PayrollReportDto>($"api/payroll?from={from}&to={to}", JsonOpts);
+
+    public async Task<byte[]?> ExportPayrollAsync(DateOnly from, DateOnly to)
+    {
+        var resp = await _http.GetAsync($"api/payroll/export?from={from}&to={to}");
+        return resp.IsSuccessStatusCode ? await resp.Content.ReadAsByteArrayAsync() : null;
+    }
+
+    public Task<HttpResponseMessage> SeedEmployeesAsync(List<SeedEmployeeRequest> employees) =>
+        _http.PostAsJsonAsync("api/employees/seed", employees, JsonOpts);
 }

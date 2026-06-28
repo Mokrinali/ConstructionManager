@@ -32,6 +32,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand] private void ShowTripLogs() { ActiveSection = "trip-logs"; CurrentView = new TripLogsViewModel(_api); }
     [RelayCommand] private void ShowEmployees() { ActiveSection = "employees"; CurrentView = new EmployeesViewModel(_api); }
     [RelayCommand] private void ShowAttendanceLogs() { ActiveSection = "attend-logs"; CurrentView = new AttendanceLogsViewModel(_api); }
+    [RelayCommand] private void ShowSalaryReport() { ActiveSection = "salary"; CurrentView = new SalaryReportViewModel(_api); }
 
     public event Action? LogoutRequested;
 
